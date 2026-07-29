@@ -1,67 +1,69 @@
 import os
 from dotenv import load_dotenv
+
 from langchain_community.document_loaders import DirectoryLoader, TextLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+
 from langchain_openai import OpenAIEmbeddings
-from langchain_community.vectorstores import Chroma
+from langchain_chroma import Chroma
 
-# Load environment variables
-load_dotenv()
 
-# Get OpenRouter API key
-openrouter_key = os.getenv("OPENROUTER_API_KEY")
-
-if not openrouter_key:
-    raise ValueError("OPENROUTER_API_KEY not found in .env file")
-
-# Paths
-DATA_PATH = "."
-DB_PATH = "./vectorstore"
-
-def create_vector_db():
-    print("Loading data files...")
-
-    loader = DirectoryLoader(
-        DATA_PATH,
-        glob="*.txt",
-        loader_cls=TextLoader,
-        loader_kwargs={"encoding": "utf-8"}
+# Load .env file from project root
+load_dotenv(
+    os.path.join(
+        os.path.dirname(os.path.dirname(__file__)),
+        ".env"
     )
+)
 
-    documents = loader.load()
 
-    if not documents:
-        raise ValueError("No .txt files found in the specified directory.")
+# Current Data folder
+DATA_PATH = os.path.dirname(os.path.abspath(__file__))
 
-    print(f"Loaded {len(documents)} document(s).")
+VECTOR_PATH = os.path.join(
+    DATA_PATH,
+    "vectorstore"
+)
 
-    print("Splitting text into chunks...")
-    text_splitter = RecursiveCharacterTextSplitter(
-        chunk_size=500,
-        chunk_overlap=50
-    )
 
-    chunks = text_splitter.split_documents(documents)
+print("Loading documents from:", DATA_PATH)
 
-    print(f"Created {len(chunks)} chunks.")
 
-    print("Creating vector database...")
+# Load txt files
+loader = DirectoryLoader(
+    DATA_PATH,
+    glob="*.txt",
+    loader_cls=TextLoader
+)
 
-    embeddings = OpenAIEmbeddings(
-        model="text-embedding-3-small",
-        api_key=openrouter_key,
-        base_url="https://openrouter.ai/api/v1"
-    )
+documents = loader.load()
 
-    db = Chroma.from_documents(
-        documents=chunks,
-        embedding=embeddings,
-        persist_directory=DB_PATH
-    )
+print("Documents loaded:", len(documents))
 
-    db.persist()
 
-    print("Vector database created successfully! 🎉")
+# Split documents into smaller chunks
+text_splitter = RecursiveCharacterTextSplitter(
+    chunk_size=500,
+    chunk_overlap=50
+)
 
-if __name__ == "__main__":
-    create_vector_db()
+chunks = text_splitter.split_documents(documents)
+
+print("Chunks created:", len(chunks))
+
+
+# Create embeddings
+embeddings = OpenAIEmbeddings(
+    model="text-embedding-3-small"
+)
+
+
+# Create Chroma vector database
+vectorstore = Chroma.from_documents(
+    documents=chunks,
+    embedding=embeddings,
+    persist_directory=VECTOR_PATH
+)
+
+print("Vectorstore created successfully!")
+

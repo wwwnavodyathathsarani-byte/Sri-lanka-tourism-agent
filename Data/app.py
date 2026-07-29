@@ -1,99 +1,130 @@
 import streamlit as st
 from agent import get_rag_agent
+from PIL import Image
+import os
 
-
-# ==============================
+# -----------------------------
 # Page Configuration
-# ==============================
-
+# -----------------------------
 st.set_page_config(
-    page_title="Sri Lanka Tourism Advisory AI Agent",
+    page_title="Sri Lanka Travel Advisory AI",
     page_icon="🌴",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
 
-# ==============================
-# Sidebar
-# ==============================
+# -----------------------------
+# Custom CSS
+# -----------------------------
+st.markdown("""
+<style>
 
+.main-title {
+    font-size: 45px;
+    font-weight: bold;
+    color: #008080;
+    text-align: center;
+}
+
+.sub-title {
+    font-size: 20px;
+    text-align: center;
+    color: gray;
+}
+
+.stTextInput > div > div > input {
+    font-size: 18px;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+
+# -----------------------------
+# Sidebar
+# -----------------------------
 with st.sidebar:
 
     st.markdown("# 🏖️ Sri Lanka AI Guide")
 
-    selected_agent_name = st.selectbox(
-        "🤖 Select AI Assistant:",
-        [
-            "🌴 Travel & Attractions Guide",
-            "🚆 Transport & Route Advisory",
-            "🛡️ Visa, Safety & Emergency"
-        ]
-    )
+    logo_path = "static/logo.png"
 
+    if os.path.exists(logo_path):
+        st.image(
+            logo_path,
+            width=150
+        )
+    else:
+        st.warning("Logo image not found")
+
+    st.markdown("---")
+    
 
     st.markdown("---")
 
-    st.markdown("### 🔍 About This App")
+    st.markdown("""
+    ### About
+
+    This AI assistant provides:
+
+    🌴 Tourist attractions  
+    🛂 Visa information  
+    🏨 Travel guidance  
+    🚗 Transportation tips  
+    🌦️ Weather advice  
+    ⚠️ Safety information  
+
+    """)
+
+    st.markdown("---")
 
     st.info(
-        "This AI agent provides Sri Lanka travel information "
-        "using Retrieval Augmented Generation (RAG) technology."
+        "Ask anything about travelling in Sri Lanka!"
     )
 
 
-    st.markdown("---")
+# -----------------------------
+# Main Header
+# -----------------------------
 
-    st.markdown("### 💡 Suggestions")
+st.markdown(
+    '<p class="main-title">🇱🇰 Sri Lanka Travel Advisory AI</p>',
+    unsafe_allow_html=True
+)
 
-
-    if "Travel" in selected_agent_name:
-
-        suggestions = [
-            "What are the top attractions in Kandy?",
-            "Best beaches in Sri Lanka?"
-        ]
-
-
-    elif "Transport" in selected_agent_name:
-
-        suggestions = [
-            "How to travel from Colombo to Ella?",
-            "Is PickMe available in Kandy?"
-        ]
+st.markdown(
+    '<p class="sub-title">Your intelligent travel companion for exploring Sri Lanka</p>',
+    unsafe_allow_html=True
+)
 
 
-    else:
+# -----------------------------
+# Banner Image
+# -----------------------------
 
-        suggestions = [
-            "How to apply for a tourist visa?",
-            "What are emergency numbers in Sri Lanka?"
-        ]
+banner_path = "static/banner.jpg"
 
+if os.path.exists(banner_path):
 
-    for sug in suggestions:
-        st.code(sug)
+    banner = Image.open(banner_path)
 
-
-
-# ==============================
-# Agent Selection
-# ==============================
-
-
-if "Travel" in selected_agent_name:
-    agent_type = "travel"
-
-elif "Transport" in selected_agent_name:
-    agent_type = "transport"
+    st.image(
+        banner,
+        width="stretch"
+    )
 
 else:
-    agent_type = "safety"
+
+    st.image(
+        "https://images.unsplash.com/photo-1552423814-25860473121b?q=80&w=1600&auto=format&fit=crop",
+        width="stretch"
+    )
 
 
-
-# ==============================
-# Load RAG Agent
-# ==============================
+# -----------------------------
+# Load Agent
+# -----------------------------
 
 @st.cache_resource
 def load_agent():
@@ -101,109 +132,79 @@ def load_agent():
     return get_rag_agent()
 
 
+try:
 
-agent = load_agent()
+    qa_agent = load_agent()
+
+except Exception as e:
+
+    st.error("Agent loading failed!")
+    st.exception(e)
+
+    st.stop()
 
 
 
-# ==============================
-# Main UI
-# ==============================
+# -----------------------------
+# Chat Section
+# -----------------------------
+
+st.markdown("---")
+
+st.subheader("💬 Ask your travel question")
 
 
-st.image(
-    "https://images.unsplash.com/photo-1580910527739-556eb89f9d65?w=1600",
-    use_container_width=True
+user_question = st.text_input(
+    "Enter your question:",
+    placeholder="Example: What are the best places to visit in Kandy?"
 )
 
 
-st.title("🌴 Sri Lanka Tourism Advisory AI Agent")
 
-st.write(
-    f"**Active Assistant:** {selected_agent_name}"
-)
+if user_question:
 
+    with st.spinner("Searching travel information..."):
 
+        try:
 
-# ==============================
-# Chat Memory
-# ==============================
-
-
-if "messages" not in st.session_state:
-
-    st.session_state.messages = []
-
-
-
-for message in st.session_state.messages:
-
-    with st.chat_message(message["role"]):
-
-        st.markdown(message["content"])
-
-
-
-
-# ==============================
-# Chat Input
-# ==============================
-
-
-if prompt := st.chat_input(
-    "Ask about attractions, transport, visa, safety..."
-):
-
-
-    st.session_state.messages.append(
-        {
-            "role": "user",
-            "content": prompt
-        }
-    )
-
-
-    with st.chat_message("user"):
-
-        st.markdown(prompt)
-
-
-
-    with st.chat_message("assistant"):
-
-
-        with st.spinner(
-            "Searching tourism knowledge base..."
-        ):
-
-
-            response = agent.invoke(
+            # For RetrievalQA chain
+            response = qa_agent.invoke(
                 {
-                    "query": prompt
+                    "query": user_question
                 }
             )
-
 
             if isinstance(response, dict):
 
                 answer = response.get(
                     "result",
-                    "Sorry, I could not find an answer."
+                    response
                 )
 
             else:
 
-                answer = str(response)
+                answer = response
+
+
+            st.success("Answer")
+
+            st.write(answer)
+
+
+        except Exception as e:
+
+            st.error("Error while generating answer")
+
+            st.exception(e)
 
 
 
-            st.markdown(answer)
+# -----------------------------
+# Footer
+# -----------------------------
 
+st.markdown("---")
 
-
-    st.session_state.messages.append(
-        {
-            "role": "assistant",
-            "content": answer
-        }
-    )
+st.caption(
+    "🌴 Sri Lanka Travel Advisory AI | Powered by LangChain + Chroma + Streamlit"
+)
