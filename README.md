@@ -80,7 +80,7 @@ http://localhost:8501
 Replace with your repository URL:
 
 ```
-https://github.com/YOUR_USERNAME/YOUR_REPOSITORY
+https://github.com/wwwnavodyathathsarani-byte/Sri-lanka-tourism-agent.git
 ```
 
 ---
