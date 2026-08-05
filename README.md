@@ -77,7 +77,7 @@ http://localhost:8501
 
 ## 🔗 GitHub Repository
 
-Replace with your repository URL:
+repository URL:
 
 ```
 https://github.com/wwwnavodyathathsarani-byte/Sri-lanka-tourism-agent.git
@@ -87,7 +87,7 @@ https://github.com/wwwnavodyathathsarani-byte/Sri-lanka-tourism-agent.git
 
 ## 🌐 Live Streamlit Application
 
-Replace with your deployed Streamlit URL:
+Streamlit URL:
 
 ```
 https://your-app-name.streamlit.app
