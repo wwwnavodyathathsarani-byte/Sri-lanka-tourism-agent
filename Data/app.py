@@ -1,10 +1,8 @@
 import streamlit as st
-from agent import get_rag_agent
+from Data.agent import get_rag_agent
 
 
-# ==============================
-# Page Configuration
-# ==============================
+
 
 st.set_page_config(
     page_title="Sri Lanka Tourism Advisory AI Agent",
@@ -13,9 +11,7 @@ st.set_page_config(
 )
 
 
-# ==============================
-# Sidebar
-# ==============================
+
 
 with st.sidebar:
 
@@ -75,9 +71,7 @@ with st.sidebar:
 
 
 
-# ==============================
-# Agent Selection
-# ==============================
+
 
 
 if "Travel" in selected_agent_name:
@@ -91,9 +85,7 @@ else:
 
 
 
-# ==============================
-# Load RAG Agent
-# ==============================
+
 
 @st.cache_resource
 def load_agent():
@@ -106,9 +98,7 @@ agent = load_agent()
 
 
 
-# ==============================
-# Main UI
-# ==============================
+
 
 
 st.image(
@@ -125,9 +115,6 @@ st.write(
 
 
 
-# ==============================
-# Chat Memory
-# ==============================
 
 
 if "messages" not in st.session_state:
@@ -145,9 +132,6 @@ for message in st.session_state.messages:
 
 
 
-# ==============================
-# Chat Input
-# ==============================
 
 
 if prompt := st.chat_input(

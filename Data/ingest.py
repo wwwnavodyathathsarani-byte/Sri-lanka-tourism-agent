@@ -5,10 +5,10 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_openai import OpenAIEmbeddings
 from langchain_community.vectorstores import Chroma
 
-# Load environment variables
+
 load_dotenv()
 
-# Get OpenRouter API key
+
 openrouter_key = os.getenv("OPENROUTER_API_KEY")
 
 if not openrouter_key:
